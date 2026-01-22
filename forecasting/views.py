@@ -564,7 +564,19 @@ class InventoryPolicyCalculateView(APIView):
     
     def post(self, request: Request) -> Response:
         serializer = PolicyCalculationRequestSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        if not serializer.is_valid():
+            # Return first validation error with user-friendly message
+            errors = serializer.errors
+            error_msg = '参数验证失败'
+            for field, field_errors in errors.items():
+                if field_errors:
+                    error_msg = f'{field}: {field_errors[0]}'
+                    break
+            return Response({
+                'code': 1,
+                'message': error_msg,
+                'errors': errors
+            }, status=status.HTTP_400_BAD_REQUEST)
         
         data = serializer.validated_data
         product_id = data['product_id']

@@ -16,6 +16,8 @@ from core.views import (
     PriceHistoryView,
     StockHistoryView,
 )
+from core.dataset_views import DatasetUploadView, DatasetTemplateView
+from ai_agent.views import ChatView, RAGIndexView, RAGSearchView
 
 
 urlpatterns = [
@@ -34,6 +36,13 @@ urlpatterns = [
     # AI endpoints
     path("api/ai/analyze-inventory/", AnalyzeInventoryView.as_view(), name="analyze_inventory"),
     path("api/ai/update-pricing/", UpdatePricingView.as_view(), name="update_pricing"),
+    path("api/ai/chat/", ChatView.as_view(), name="ai_chat"),
+    path("api/ai/rag/index/", RAGIndexView.as_view(), name="rag_index"),
+    path("api/ai/rag/search/", RAGSearchView.as_view(), name="rag_search"),
+    
+    # Dataset upload
+    path("api/dataset/upload/", DatasetUploadView.as_view(), name="dataset_upload"),
+    path("api/dataset/template/", DatasetTemplateView.as_view(), name="dataset_template"),
     
     # Dashboard
     path("api/dashboard/", DashboardView.as_view(), name="dashboard"),

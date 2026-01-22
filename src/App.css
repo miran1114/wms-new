@@ -1,193 +1,595 @@
-/* 全局样式 */
+/* ============================================
+   WMS Modern UI Styles
+   Blue-Purple Gradient Theme with Glass Effects
+   ============================================ */
+
 @import './styles/responsive.css';
 
-/* 自定义主题样式 */
-:root {
-  --primary-color: #1890ff;
-  --success-color: #52c41a;
-  --warning-color: #faad14;
-  --error-color: #ff4d4f;
-  --border-radius: 6px;
-}
-
-/* 全局布局样式 */
+/* ============================================
+   Layout & Structure
+   ============================================ */
 .app-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: var(--gradient-bg);
+  transition: background var(--transition-normal);
 }
 
 .app-header {
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-md);
   position: sticky;
   top: 0;
   z-index: 100;
+  transition: all var(--transition-normal);
 }
 
 .app-content {
   background: transparent;
   padding: 24px;
   min-height: calc(100vh - 64px);
+  transition: all var(--transition-normal);
 }
 
-/* 卡片样式增强 */
+/* ============================================
+   Glass Card Effect
+   ============================================ */
+.glass-card {
+  background: var(--bg-glass);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  transition: all var(--transition-normal);
+}
+
+.glass-card:hover {
+  box-shadow: var(--shadow-lg), var(--shadow-glow);
+  transform: translateY(-4px);
+}
+
+/* ============================================
+   Ant Design Card Override
+   ============================================ */
 .ant-card {
-  border-radius: var(--border-radius);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  transition: all var(--transition-normal);
+  overflow: hidden;
 }
 
 .ant-card:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-4px);
+  border-color: var(--primary-color);
 }
 
 .ant-card-head {
-  border-bottom: 1px solid #f0f0f0;
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+  border-bottom: 1px solid var(--border-color);
   padding: 16px 24px;
 }
 
-/* 表格样式增强 */
+.ant-card-head-title {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.ant-card-body {
+  padding: 24px;
+  color: var(--text-primary);
+}
+
+/* Dark mode card */
+.dark .ant-card {
+  background: var(--bg-card);
+  border-color: var(--border-color);
+}
+
+.dark .ant-card-head {
+  background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
+  border-bottom-color: var(--border-color);
+}
+
+/* ============================================
+   Ant Design Table Override
+   ============================================ */
 .ant-table {
-  background: #fff;
-  border-radius: var(--border-radius);
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
 }
 
 .ant-table-thead > tr > th {
-  background: #fafafa;
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+  color: var(--text-primary);
   font-weight: 600;
-  border-bottom: 2px solid #f0f0f0;
+  border-bottom: 2px solid var(--border-color);
+  padding: 16px;
+  transition: background var(--transition-fast);
+}
+
+.ant-table-tbody > tr > td {
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-light);
+  padding: 14px 16px;
+  transition: background var(--transition-fast);
 }
 
 .ant-table-tbody > tr:hover > td {
-  background: #fafafa;
+  background: var(--bg-secondary);
 }
 
-/* 按钮样式增强 */
+.ant-table-tbody > tr:last-child > td {
+  border-bottom: none;
+}
+
+/* Dark mode table */
+.dark .ant-table {
+  background: var(--bg-card);
+}
+
+.dark .ant-table-thead > tr > th {
+  background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
+  color: var(--text-primary);
+  border-bottom-color: var(--border-color);
+}
+
+.dark .ant-table-tbody > tr > td {
+  color: var(--text-primary);
+  border-bottom-color: var(--border-color);
+}
+
+.dark .ant-table-tbody > tr:hover > td {
+  background: var(--bg-tertiary);
+}
+
+/* ============================================
+   Ant Design Button Override
+   ============================================ */
 .ant-btn {
-  border-radius: var(--border-radius);
-  transition: all 0.3s ease;
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  transition: all var(--transition-normal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 .ant-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.ant-btn:active {
+  transform: translateY(0);
 }
 
 .ant-btn-primary {
-  background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+  background: var(--gradient-primary);
   border: none;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
 }
 
 .ant-btn-primary:hover {
-  background: linear-gradient(135deg, #40a9ff 0%, #1890ff 100%);
+  background: var(--gradient-primary);
+  filter: brightness(1.1);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
 }
 
-/* 输入框样式增强 */
+.ant-btn-primary:active {
+  filter: brightness(0.95);
+}
+
+.ant-btn-default {
+  background: var(--bg-card);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.ant-btn-default:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+/* Dark mode button */
+.dark .ant-btn-default {
+  background: var(--bg-elevated);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.dark .ant-btn-default:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+  background: var(--bg-tertiary);
+}
+
+/* ============================================
+   Ant Design Input Override
+   ============================================ */
 .ant-input,
 .ant-select-selector,
-.ant-picker {
-  border-radius: var(--border-radius);
-  transition: all 0.3s ease;
+.ant-picker,
+.ant-input-number {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-md) !important;
+  color: var(--text-primary) !important;
+  transition: all var(--transition-fast) !important;
+}
+
+.ant-input:hover,
+.ant-select-selector:hover,
+.ant-picker:hover,
+.ant-input-number:hover {
+  border-color: var(--primary-color) !important;
 }
 
 .ant-input:focus,
-.ant-input:hover,
-.ant-select-selector:focus,
-.ant-select-selector:hover,
-.ant-picker:focus,
-.ant-picker:hover {
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+.ant-select-focused .ant-select-selector,
+.ant-picker-focused,
+.ant-input-number-focused {
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15) !important;
 }
 
-/* 标签样式增强 */
-.ant-tag {
-  border-radius: var(--border-radius);
-  font-weight: 500;
+.ant-input::placeholder {
+  color: var(--text-tertiary);
 }
 
-/* 模态框样式增强 */
-.ant-modal {
-  border-radius: var(--border-radius);
+/* Dark mode input */
+.dark .ant-input,
+.dark .ant-select-selector,
+.dark .ant-picker,
+.dark .ant-input-number {
+  background: var(--bg-elevated) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.dark .ant-select-selection-item,
+.dark .ant-picker-input > input {
+  color: var(--text-primary) !important;
+}
+
+/* ============================================
+   Ant Design Modal Override
+   ============================================ */
+.ant-modal-content {
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+  overflow: hidden;
 }
 
 .ant-modal-header {
-  border-radius: var(--border-radius) var(--border-radius) 0 0;
-  background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%);
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+  border-bottom: 1px solid var(--border-color);
+  padding: 20px 24px;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
 }
 
-/* 统计卡片样式 */
+.ant-modal-title {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.ant-modal-body {
+  padding: 24px;
+  color: var(--text-primary);
+}
+
+.ant-modal-footer {
+  border-top: 1px solid var(--border-color);
+  padding: 16px 24px;
+  background: var(--bg-secondary);
+}
+
+/* Dark mode modal */
+.dark .ant-modal-content {
+  background: var(--bg-card);
+}
+
+.dark .ant-modal-header {
+  background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
+  border-bottom-color: var(--border-color);
+}
+
+.dark .ant-modal-title {
+  color: var(--text-primary);
+}
+
+.dark .ant-modal-footer {
+  border-top-color: var(--border-color);
+  background: var(--bg-tertiary);
+}
+
+/* ============================================
+   Ant Design Tag Override
+   ============================================ */
+.ant-tag {
+  border-radius: var(--radius-full);
+  font-weight: 500;
+  padding: 2px 12px;
+  border: none;
+}
+
+/* ============================================
+   Ant Design Menu Override
+   ============================================ */
+.ant-menu {
+  background: transparent;
+}
+
+.ant-menu-horizontal {
+  border-bottom: none;
+}
+
+.ant-menu-horizontal > .ant-menu-item,
+.ant-menu-horizontal > .ant-menu-submenu {
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+}
+
+.ant-menu-horizontal > .ant-menu-item:hover,
+.ant-menu-horizontal > .ant-menu-submenu:hover,
+.ant-menu-horizontal > .ant-menu-item-selected,
+.ant-menu-horizontal > .ant-menu-submenu-selected {
+  color: var(--primary-color);
+}
+
+.ant-menu-horizontal > .ant-menu-item-selected::after,
+.ant-menu-horizontal > .ant-menu-submenu-selected::after {
+  border-bottom-color: var(--primary-color);
+}
+
+/* Dark mode menu */
+.dark .ant-menu-horizontal > .ant-menu-item,
+.dark .ant-menu-horizontal > .ant-menu-submenu {
+  color: var(--text-secondary);
+}
+
+/* ============================================
+   Ant Design Dropdown Override
+   ============================================ */
+.ant-dropdown-menu {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+}
+
+.ant-dropdown-menu-item {
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  transition: all var(--transition-fast);
+  padding: 10px 16px;
+}
+
+.ant-dropdown-menu-item:hover {
+  background: var(--bg-secondary);
+  color: var(--primary-color);
+}
+
+/* Dark mode dropdown */
+.dark .ant-dropdown-menu {
+  background: var(--bg-elevated);
+  border-color: var(--border-color);
+}
+
+.dark .ant-dropdown-menu-item {
+  color: var(--text-primary);
+}
+
+.dark .ant-dropdown-menu-item:hover {
+  background: var(--bg-tertiary);
+}
+
+/* ============================================
+   Statistics Cards
+   ============================================ */
 .stat-card {
-  background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
-  border: 1px solid #e8e8e8;
-  transition: all 0.3s ease;
+  background: var(--gradient-card);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  transition: all var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--gradient-primary);
 }
 
 .stat-card:hover {
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-  transform: translateY(-2px);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg), var(--shadow-glow);
 }
 
 .stat-card .ant-statistic-title {
-  color: #666;
+  color: var(--text-secondary);
   font-size: 14px;
-  margin-bottom: 8px;
+  font-weight: 500;
+  margin-bottom: 12px;
 }
 
 .stat-card .ant-statistic-content {
-  color: var(--primary-color);
-  font-size: 28px;
-  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 32px;
+  font-weight: 700;
 }
 
-/* 图表容器样式 */
-.chart-container {
-  background: #fff;
-  border-radius: var(--border-radius);
-  padding: 24px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  margin-bottom: 24px;
+.stat-card .ant-statistic-content-value {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-.chart-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 16px;
-}
-
-/* 搜索栏样式 */
+/* ============================================
+   Search & Action Sections
+   ============================================ */
 .search-section {
-  background: #fff;
-  border-radius: var(--border-radius);
-  padding: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 24px;
   margin-bottom: 24px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-card);
+  transition: all var(--transition-normal);
 }
 
-/* 操作栏样式 */
 .action-section {
-  background: #fff;
-  border-radius: var(--border-radius);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
   padding: 16px 24px;
   margin-bottom: 24px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-card);
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 16px;
+  transition: all var(--transition-normal);
 }
 
-/* 加载动画 */
+.chart-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 24px;
+  transition: all var(--transition-normal);
+}
+
+.chart-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-title::before {
+  content: '';
+  width: 4px;
+  height: 20px;
+  background: var(--gradient-primary);
+  border-radius: var(--radius-full);
+}
+
+/* Dark mode sections */
+.dark .search-section,
+.dark .action-section,
+.dark .chart-container {
+  background: var(--bg-card);
+  border-color: var(--border-color);
+}
+
+/* ============================================
+   Status Indicators
+   ============================================ */
+.status-indicator {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+  position: relative;
+}
+
+.status-indicator::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  right: -3px;
+  bottom: -3px;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+.status-online {
+  background-color: var(--success-color);
+  box-shadow: 0 0 8px rgba(82, 196, 26, 0.5);
+}
+
+.status-online::after {
+  border: 2px solid var(--success-color);
+}
+
+.status-offline {
+  background-color: var(--error-color);
+  box-shadow: 0 0 8px rgba(255, 77, 79, 0.5);
+}
+
+.status-offline::after {
+  border: 2px solid var(--error-color);
+  animation: none;
+}
+
+.status-warning {
+  background-color: var(--warning-color);
+  box-shadow: 0 0 8px rgba(250, 173, 20, 0.5);
+}
+
+.status-warning::after {
+  border: 2px solid var(--warning-color);
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* ============================================
+   Loading Animations
+   ============================================ */
 .loading-skeleton {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background: linear-gradient(
+    90deg,
+    var(--bg-secondary) 25%,
+    var(--bg-tertiary) 50%,
+    var(--bg-secondary) 75%
+  );
   background-size: 200% 100%;
-  animation: loading 1.5s infinite;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-md);
 }
 
-@keyframes loading {
+@keyframes shimmer {
   0% {
     background-position: 200% 0;
   }
@@ -196,53 +598,50 @@
   }
 }
 
-/* 状态指示器 */
-.status-indicator {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
+/* Spinner */
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--primary-color);
   border-radius: 50%;
-  margin-right: 8px;
+  animation: spin 0.8s linear infinite;
 }
 
-.status-online {
-  background-color: var(--success-color);
-  box-shadow: 0 0 0 2px rgba(82, 196, 26, 0.2);
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-.status-offline {
-  background-color: var(--error-color);
-  box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2);
+/* ============================================
+   Page Transitions
+   ============================================ */
+.page-enter {
+  opacity: 0;
+  transform: translateY(20px);
 }
 
-.status-warning {
-  background-color: var(--warning-color);
-  box-shadow: 0 0 0 2px rgba(250, 173, 20, 0.2);
+.page-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: all var(--transition-slow);
 }
 
-/* 自定义滚动条 */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+.page-exit {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 4px;
+.page-exit-active {
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: all var(--transition-slow);
 }
 
-::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
-}
-
-/* 动画效果 */
+/* Fade In Animation */
 .fade-in {
-  animation: fadeIn 0.5s ease-in;
+  animation: fadeIn 0.5s ease-out forwards;
 }
 
 @keyframes fadeIn {
@@ -256,8 +655,9 @@
   }
 }
 
+/* Slide Up Animation */
 .slide-up {
-  animation: slideUp 0.3s ease-out;
+  animation: slideUp 0.4s ease-out forwards;
 }
 
 @keyframes slideUp {
@@ -271,7 +671,138 @@
   }
 }
 
-/* 打印样式 */
+/* Scale In Animation */
+.scale-in {
+  animation: scaleIn 0.3s ease-out forwards;
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Stagger Animation for Lists */
+.stagger-item {
+  opacity: 0;
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+.stagger-item:nth-child(1) { animation-delay: 0.1s; }
+.stagger-item:nth-child(2) { animation-delay: 0.2s; }
+.stagger-item:nth-child(3) { animation-delay: 0.3s; }
+.stagger-item:nth-child(4) { animation-delay: 0.4s; }
+.stagger-item:nth-child(5) { animation-delay: 0.5s; }
+.stagger-item:nth-child(6) { animation-delay: 0.6s; }
+
+/* ============================================
+   Hover Effects
+   ============================================ */
+.hover-lift {
+  transition: all var(--transition-normal);
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.hover-glow {
+  transition: all var(--transition-normal);
+}
+
+.hover-glow:hover {
+  box-shadow: var(--shadow-glow);
+}
+
+.hover-scale {
+  transition: all var(--transition-normal);
+}
+
+.hover-scale:hover {
+  transform: scale(1.02);
+}
+
+/* ============================================
+   Gradient Text
+   ============================================ */
+.gradient-text {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-secondary {
+  background: var(--gradient-secondary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ============================================
+   Ant Design Drawer Override
+   ============================================ */
+.ant-drawer-content {
+  background: var(--bg-card);
+}
+
+.ant-drawer-header {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.ant-drawer-title {
+  color: var(--text-primary);
+}
+
+.ant-drawer-body {
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.dark .ant-drawer-content,
+.dark .ant-drawer-body {
+  background: var(--bg-card);
+}
+
+.dark .ant-drawer-header {
+  background: var(--bg-tertiary);
+  border-bottom-color: var(--border-color);
+}
+
+/* ============================================
+   Ant Design Tooltip Override
+   ============================================ */
+.ant-tooltip-inner {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+
+.ant-tooltip-arrow::before {
+  background: var(--bg-elevated);
+}
+
+/* ============================================
+   Ant Design Message Override
+   ============================================ */
+.ant-message-notice-content {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 12px 20px;
+}
+
+/* ============================================
+   Print Styles
+   ============================================ */
 @media print {
   .no-print {
     display: none !important;
@@ -292,35 +823,25 @@
   }
 }
 
-/* 暗色模式支持 */
-@media (prefers-color-scheme: dark) {
-  .app-container {
-    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
-  }
-  
-  .ant-card {
-    background: #1f1f1f;
-    border-color: #303030;
-  }
-  
-  .ant-table {
-    background: #1f1f1f;
-    color: #fff;
-  }
-  
-  .ant-table-thead > tr > th {
-    background: #141414;
-    color: #fff;
-    border-bottom-color: #303030;
-  }
-  
-  .ant-table-tbody > tr:hover > td {
-    background: #141414;
+/* ============================================
+   Accessibility
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-/* 高对比度模式支持 */
 @media (prefers-contrast: high) {
+  :root {
+    --border-color: #000;
+  }
+  
   .ant-btn-primary {
     border: 2px solid #000;
   }
@@ -328,19 +849,6 @@
   .ant-input,
   .ant-select-selector,
   .ant-picker {
-    border: 2px solid #000;
-  }
-  
-  .ant-table-thead > tr > th {
-    border-bottom: 3px solid #000;
-  }
-}
-
-/* 减少动画模式支持 */
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    border-width: 2px !important;
   }
 }

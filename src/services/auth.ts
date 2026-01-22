@@ -11,17 +11,28 @@ export interface User {
   phone?: string;
   department?: string;
   avatar?: string;
+  avatar_url?: string;
+  avatar_full_url?: string;
   is_active: boolean;
   is_staff: boolean;
+  is_locked?: boolean;
   date_joined: string;
   last_login?: string;
   created_at: string;
   updated_at: string;
+  is_superadmin?: boolean;
+  is_admin?: boolean;
+  can_manage_users?: boolean;
+  can_edit_inventory?: boolean;
+  can_view_analytics?: boolean;
 }
 
 export interface LoginResponse {
   access: string;
   refresh: string;
+  remaining_attempts?: number;
+  locked?: boolean;
+  remaining_minutes?: number;
   user: {
     id: number;
     username: string;
@@ -31,10 +42,18 @@ export interface LoginResponse {
     first_name: string;
     last_name: string;
     avatar?: string;
+    is_superadmin: boolean;
     is_admin: boolean;
+    can_manage_users: boolean;
     can_edit_inventory: boolean;
     can_view_analytics: boolean;
   };
+}
+
+export interface Role {
+  value: string;
+  label: string;
+  description: string;
 }
 
 export interface RegisterData {
@@ -62,6 +81,14 @@ export interface LoginHistory {
   ip_address: string;
   success: boolean;
   failure_reason?: string;
+}
+
+export interface BatchOperationResult {
+  deleted_count?: number;
+  updated_count?: number;
+  deleted_users?: string[];
+  updated_users?: string[];
+  skipped_users?: string[];
 }
 
 class AuthService {
@@ -183,6 +210,89 @@ class AuthService {
     const response = await this.client.get<{ code: number; data: { list: LoginHistory[]; total: number } }>('/api/auth/login-history/', {
       headers: this.getAuthHeader(),
     });
+    return response.data.data;
+  }
+
+  // 角色管理 API
+  async getRoles(): Promise<Role[]> {
+    const response = await this.client.get<{ code: number; data: Role[] }>('/api/auth/roles/', {
+      headers: this.getAuthHeader(),
+    });
+    return response.data.data;
+  }
+
+  async assignRole(userId: number, role: string): Promise<User> {
+    const response = await this.client.post<{ code: number; message: string; data: User }>(
+      `/api/auth/users/${userId}/role/`,
+      { role },
+      { headers: this.getAuthHeader() }
+    );
+    return response.data.data;
+  }
+
+  // 头像上传
+  async uploadAvatar(file: File): Promise<{ avatar_url: string }> {
+    const formData = new FormData();
+    formData.append('avatar', file);
+    
+    const response = await this.client.post<{ code: number; message: string; data: { avatar_url: string } }>(
+      '/api/auth/me/avatar/',
+      formData,
+      {
+        headers: {
+          ...this.getAuthHeader(),
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data.data;
+  }
+
+  // 密码重置请求
+  async requestPasswordReset(username: string): Promise<{ token: string; expires_in: string }> {
+    const response = await this.client.post<{ code: number; message: string; data: { token: string; expires_in: string } }>(
+      '/api/auth/password-reset/',
+      { username }
+    );
+    return response.data.data;
+  }
+
+  // 确认密码重置
+  async confirmPasswordReset(token: string, new_password: string, new_password_confirm: string): Promise<void> {
+    await this.client.post('/api/auth/password-reset/confirm/', {
+      token,
+      new_password,
+      new_password_confirm,
+    });
+  }
+
+  // 批量删除用户
+  async batchDeleteUsers(userIds: number[]): Promise<BatchOperationResult> {
+    const response = await this.client.post<{ code: number; message: string; data: BatchOperationResult }>(
+      '/api/auth/users/batch-delete/',
+      { user_ids: userIds },
+      { headers: this.getAuthHeader() }
+    );
+    return response.data.data;
+  }
+
+  // 批量修改角色
+  async batchAssignRole(userIds: number[], role: string): Promise<BatchOperationResult> {
+    const response = await this.client.post<{ code: number; message: string; data: BatchOperationResult }>(
+      '/api/auth/users/batch-role/',
+      { user_ids: userIds, role },
+      { headers: this.getAuthHeader() }
+    );
+    return response.data.data;
+  }
+
+  // 解锁用户
+  async unlockUser(userId: number): Promise<User> {
+    const response = await this.client.post<{ code: number; message: string; data: User }>(
+      `/api/auth/users/${userId}/unlock/`,
+      {},
+      { headers: this.getAuthHeader() }
+    );
     return response.data.data;
   }
 

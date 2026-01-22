@@ -10,7 +10,9 @@ export interface AuthUser {
   first_name: string;
   last_name: string;
   avatar?: string;
+  is_superadmin: boolean;
   is_admin: boolean;
+  can_manage_users: boolean;
   can_edit_inventory: boolean;
   can_view_analytics: boolean;
 }

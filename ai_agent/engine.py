@@ -230,27 +230,56 @@ class DecisionEngine:
     def chat(
         self,
         message: str,
-        context: Optional[Dict[str, Any]] = None
+        context: Optional[Dict[str, Any]] = None,
+        use_rag: bool = True
     ) -> str:
-        """通用AI聊天接口，支持上下文感知。"""
+        """通用AI聊天接口，支持上下文感知和RAG检索。
+        
+        Args:
+            message: 用户消息
+            context: 额外的上下文信息
+            use_rag: 是否使用RAG检索相关数据
+        """
         llm = self._safe_llm()
         
         system_prompt = (
-            "你是智能仓储管理系统的AI助手，专业于库存管理、需求预测、定价策略等领域。"
-            "请用简洁专业的中文回答用户问题。"
+            "你是智能仓储管理系统的AI助手，专业于库存管理、需求预测、定价策略等领域。\n"
+            "你可以访问系统的实时数据，包括产品信息、库存状态、客户信息和交易记录。\n"
+            "请根据提供的数据，用简洁专业的中文回答用户问题。\n"
+            "如果用户询问的数据不在提供的上下文中，请如实告知。"
         )
+        
+        # 使用 RAG 检索相关数据
+        rag_context = ""
+        if use_rag:
+            try:
+                from ai_agent.rag_service import get_rag_service
+                rag = get_rag_service()
+                rag_context = rag.smart_search(message)
+            except Exception as e:
+                rag_context = f"[RAG检索失败: {str(e)}]"
+        
+        # 构建完整提示
+        full_prompt = system_prompt + "\n\n"
+        
+        if rag_context:
+            full_prompt += f"## 检索到的相关数据:\n{rag_context}\n\n"
         
         if context:
             context_str = json.dumps(context, ensure_ascii=False, indent=2)
-            full_prompt = f"{system_prompt}\n\n当前上下文:\n{context_str}\n\n用户问题: {message}"
-        else:
-            full_prompt = f"{system_prompt}\n\n用户问题: {message}"
+            full_prompt += f"## 系统上下文:\n{context_str}\n\n"
+        
+        full_prompt += f"## 用户问题:\n{message}"
         
         try:
             if llm:
                 return llm.invoke(full_prompt)
-        except Exception:
+        except Exception as e:
             pass
+        
+        # 如果 LLM 不可用，返回检索到的数据
+        if rag_context and rag_context != "未找到相关数据":
+            return f"AI服务暂时不可用，但为您找到了相关数据：\n\n{rag_context}"
         
         return "AI服务暂时不可用，请稍后再试。如有紧急问题，请联系管理员。"
 

@@ -29,6 +29,8 @@ import {
 } from '@ant-design/icons';
 import { Line } from '@ant-design/charts';
 import { forecastApi, Customer, SimulationResult as APISimulationResult } from '../services/forecast';
+import api from '../services/api';
+import { InventoryItem } from '../types/inventory';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -60,6 +62,7 @@ interface LocalSimulationResult {
 
 const PolicySandbox: React.FC = () => {
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [products, setProducts] = useState<InventoryItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [calculating, setCalculating] = useState(false);
   const [simulating, setSimulating] = useState(false);
@@ -69,16 +72,20 @@ const PolicySandbox: React.FC = () => {
   const [simulationResult, setSimulationResult] = useState<LocalSimulationResult | null>(null);
 
   useEffect(() => {
-    loadCustomers();
+    loadData();
   }, []);
 
-  const loadCustomers = async () => {
+  const loadData = async () => {
     setLoading(true);
     try {
-      const data = await forecastApi.getCustomers({ pageSize: 1000 });
-      setCustomers(data.list);
+      const [customerData, inventoryData] = await Promise.all([
+        forecastApi.getCustomers({ pageSize: 1000 }),
+        api.getInventoryAll(),
+      ]);
+      setCustomers(customerData.list);
+      setProducts(inventoryData);
     } catch (error) {
-      message.error('加载客户列表失败');
+      message.error('加载数据失败');
     } finally {
       setLoading(false);
     }
@@ -87,11 +94,17 @@ const PolicySandbox: React.FC = () => {
   const handleCalculatePolicy = async () => {
     try {
       const values = await form.validateFields();
+      
+      if (!values.product_id) {
+        message.warning('请先选择产品');
+        return;
+      }
+      
       setCalculating(true);
       
       const result = await forecastApi.calculatePolicy({
         customer_id: values.customer_id,
-        product_id: values.product_id || 1, // Default product ID
+        product_id: values.product_id,
         lead_time_days: values.lead_time,
         service_level: values.service_level / 100,
       });
@@ -110,11 +123,9 @@ const PolicySandbox: React.FC = () => {
       setSimulationResult(null); // Clear previous simulation
       message.success('策略计算完成');
     } catch (error: any) {
-      if (error.message) {
-        message.error(error.message);
-      } else {
-        message.error('计算失败，请检查输入参数');
-      }
+      console.error('Policy calculation error:', error);
+      const errorMsg = error.response?.data?.message || error.message || '计算失败，请检查输入参数';
+      message.error(errorMsg);
     } finally {
       setCalculating(false);
     }
@@ -123,11 +134,17 @@ const PolicySandbox: React.FC = () => {
   const handleSimulation = async () => {
     try {
       const values = await form.validateFields();
+      
+      if (!values.product_id) {
+        message.warning('请先选择产品');
+        return;
+      }
+      
       setSimulating(true);
 
       const result = await forecastApi.simulateServiceLevel({
         customer_id: values.customer_id,
-        product_id: values.product_id || 1, // Default product ID
+        product_id: values.product_id,
         lead_time_days: values.lead_time,
         holding_cost_per_unit: values.unit_cost * (values.holding_cost_rate / 100),
         service_levels: [0.85, 0.90, 0.95, 0.98, 0.99],
@@ -263,11 +280,36 @@ const PolicySandbox: React.FC = () => {
               }}
             >
               <Form.Item
+                name="product_id"
+                label={
+                  <Space>
+                    产品
+                    <Tooltip title="选择要计算库存策略的产品">
+                      <InfoCircleOutlined />
+                    </Tooltip>
+                  </Space>
+                }
+                rules={[{ required: true, message: '请选择产品' }]}
+              >
+                <Select
+                  placeholder="选择产品"
+                  showSearch
+                  filterOption={(input, option) =>
+                    (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                  }
+                  options={products.map(p => ({
+                    value: parseInt(p.id),
+                    label: `${p.sku || p.id} - ${p.name}`,
+                  }))}
+                />
+              </Form.Item>
+
+              <Form.Item
                 name="customer_id"
                 label={
                   <Space>
                     客户
-                    <Tooltip title="选择客户以使用其历史偏差数据">
+                    <Tooltip title="选择客户以使用其历史偏差数据（可选）">
                       <InfoCircleOutlined />
                     </Tooltip>
                   </Space>

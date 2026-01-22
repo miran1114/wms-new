@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Card,
@@ -18,6 +18,8 @@ import {
   Statistic,
   Modal,
   Select,
+  Upload,
+  Spin,
 } from 'antd';
 import {
   UserOutlined,
@@ -27,7 +29,10 @@ import {
   LockOutlined,
   HistoryOutlined,
   SafetyOutlined,
+  CameraOutlined,
+  LoadingOutlined,
 } from '@ant-design/icons';
+import type { UploadProps } from 'antd';
 import { useAuthStore } from '../stores/authStore';
 import authService, { LoginHistory, User } from '../services/auth';
 
@@ -47,6 +52,8 @@ const Profile: React.FC = () => {
   const [editUserModal, setEditUserModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [userForm] = Form.useForm();
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -76,6 +83,53 @@ const Profile: React.FC = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  // 头像上传处理
+  const handleAvatarUpload = async (file: File) => {
+    // 验证文件类型
+    const isImage = file.type.startsWith('image/');
+    if (!isImage) {
+      message.error('只能上传图片文件！');
+      return;
+    }
+    
+    // 验证文件大小 (5MB)
+    const isLt5M = file.size / 1024 / 1024 < 5;
+    if (!isLt5M) {
+      message.error('图片大小不能超过 5MB！');
+      return;
+    }
+
+    setAvatarUploading(true);
+    try {
+      const result = await authService.uploadAvatar(file);
+      // 更新本地用户信息
+      if (user) {
+        const updatedUser = { ...user, avatar: result.avatar_url };
+        updateUser(updatedUser);
+        // 同时更新 localStorage
+        const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
+        storedUser.avatar = result.avatar_url;
+        localStorage.setItem('user', JSON.stringify(storedUser));
+      }
+      message.success('头像上传成功！');
+    } catch (error: any) {
+      message.error(error.response?.data?.message || '头像上传失败');
+    } finally {
+      setAvatarUploading(false);
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      handleAvatarUpload(file);
+    }
+  };
+
+  const triggerFileInput = () => {
+    fileInputRef.current?.click();
   };
 
   const handlePasswordChange = async (values: any) => {
@@ -264,12 +318,50 @@ const Profile: React.FC = () => {
         <Col xs={24} md={8}>
           <Card>
             <div style={{ textAlign: 'center' }}>
-              <Avatar 
-                size={100} 
-                icon={<UserOutlined />}
-                src={user.avatar}
-                style={{ marginBottom: 16, backgroundColor: '#1890ff' }}
-              />
+              {/* 头像区域 - 可点击上传 */}
+              <div 
+                style={{ 
+                  position: 'relative', 
+                  display: 'inline-block',
+                  cursor: 'pointer',
+                  marginBottom: 16,
+                }}
+                onClick={triggerFileInput}
+              >
+                <Avatar 
+                  size={100} 
+                  icon={avatarUploading ? <LoadingOutlined /> : <UserOutlined />}
+                  src={!avatarUploading ? user.avatar : undefined}
+                  style={{ backgroundColor: '#1890ff' }}
+                />
+                <div 
+                  style={{
+                    position: 'absolute',
+                    bottom: 0,
+                    right: 0,
+                    width: 32,
+                    height: 32,
+                    borderRadius: '50%',
+                    backgroundColor: '#1890ff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    border: '2px solid white',
+                  }}
+                >
+                  <CameraOutlined style={{ color: 'white', fontSize: 14 }} />
+                </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  style={{ display: 'none' }}
+                  onChange={handleFileChange}
+                />
+              </div>
+              <div style={{ marginBottom: 8 }}>
+                <Text type="secondary" style={{ fontSize: 12 }}>点击头像更换</Text>
+              </div>
               <Title level={4}>{user.username}</Title>
               <Tag color={user.is_admin ? 'red' : 'blue'}>{user.role_display}</Tag>
               <Divider />

@@ -51,8 +51,10 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     
     switch (requiredPermission) {
       case 'admin':
-      case 'manage_users':
         hasPermission = user.is_admin;
+        break;
+      case 'manage_users':
+        hasPermission = user.can_manage_users || user.is_superadmin;
         break;
       case 'edit_inventory':
         hasPermission = user.can_edit_inventory;

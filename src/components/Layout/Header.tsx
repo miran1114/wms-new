@@ -7,15 +7,21 @@ import {
   SettingOutlined,
   DashboardOutlined,
   BarChartOutlined,
-  HistoryOutlined,
   RobotOutlined,
   LineChartOutlined,
   TeamOutlined,
-  ExperimentOutlined,
+  UploadOutlined,
+  SunOutlined,
+  MoonOutlined,
+  CrownOutlined,
+  SafetyOutlined,
+  UserSwitchOutlined,
 } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { APP_CONFIG } from '../../utils/constants';
 import { useAuthStore } from '../../stores/authStore';
+import { useThemeStore } from '../../stores/themeStore';
+import './Header.css';
 
 const { Header: AntHeader } = Layout;
 
@@ -23,17 +29,26 @@ const Header: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuthStore();
+  const { theme, toggleTheme } = useThemeStore();
+  const isDark = theme === 'dark';
   
   // Helper function for permission check
   const hasPermission = (permission: string) => {
     if (!user) return false;
+    if (permission === 'manage_users') return user.can_manage_users || user.is_superadmin;
     if (user.is_admin) return true;
     if (permission === 'view_analytics') return user.can_view_analytics;
     if (permission === 'edit_inventory') return user.can_edit_inventory;
     return false;
   };
 
-  const menuItems = [
+  // Build menu items based on permissions
+  const baseMenuItems = [
+    {
+      key: '/data-upload',
+      icon: <UploadOutlined />,
+      label: '数据上传',
+    },
     {
       key: '/',
       icon: <DashboardOutlined />,
@@ -46,37 +61,29 @@ const Header: React.FC = () => {
     },
     {
       key: '/forecast',
-      icon: <LineChartOutlined />,
-      label: '需求预测',
-      children: [
-        {
-          key: '/forecast',
-          icon: <BarChartOutlined />,
-          label: '预测仪表板',
-        },
-        {
-          key: '/forecast/customers',
-          icon: <TeamOutlined />,
-          label: '客户分析',
-        },
-        {
-          key: '/forecast/demand',
-          icon: <LineChartOutlined />,
-          label: '需求预测',
-        },
-        {
-          key: '/forecast/policy',
-          icon: <ExperimentOutlined />,
-          label: '策略沙盒',
-        },
-      ],
+      icon: <BarChartOutlined />,
+      label: '预测仪表板',
     },
     {
-      key: '/operation-logs',
-      icon: <HistoryOutlined />,
-      label: '操作日志',
+      key: '/forecast/customers',
+      icon: <TeamOutlined />,
+      label: '客户分析',
+    },
+    {
+      key: '/forecast/demand',
+      icon: <LineChartOutlined />,
+      label: '需求预测',
     },
   ];
+
+  // Add user management for superadmin
+  const menuItems = hasPermission('manage_users')
+    ? [...baseMenuItems, {
+        key: '/user-management',
+        icon: <UserSwitchOutlined />,
+        label: '用户管理',
+      }]
+    : baseMenuItems;
 
   const userMenuItems = [
     {
@@ -117,9 +124,11 @@ const Header: React.FC = () => {
 
   const getRoleColor = (role: string) => {
     const colors: Record<string, string> = {
-      admin: 'red',
+      superadmin: 'gold',
+      admin: 'blue',
+      user: 'default',
       manager: 'orange',
-      analyst: 'blue',
+      analyst: 'cyan',
       operator: 'green',
       viewer: 'default',
     };
@@ -128,7 +137,9 @@ const Header: React.FC = () => {
 
   const getRoleLabel = (role: string) => {
     const labels: Record<string, string> = {
+      superadmin: '超级管理员',
       admin: '管理员',
+      user: '普通用户',
       manager: '经理',
       analyst: '分析师',
       operator: '操作员',
@@ -137,19 +148,22 @@ const Header: React.FC = () => {
     return labels[role] || role;
   };
 
+  const getRoleIcon = (role: string) => {
+    if (role === 'superadmin') return <CrownOutlined />;
+    if (role === 'admin') return <SafetyOutlined />;
+    return <UserOutlined />;
+  };
+
   return (
-    <AntHeader className="app-header responsive-header">
-      <div style={{ display: 'flex', alignItems: 'center' }}>
-        <div style={{ 
-          fontSize: 20, 
-          fontWeight: 'bold', 
-          color: '#1890ff',
-          marginRight: 48,
-          cursor: 'pointer'
-        }}
-        onClick={() => navigate('/')}
-        >
-          {APP_CONFIG.NAME}
+    <AntHeader className="app-header responsive-header modern-header">
+      <div className="header-left">
+        <div className="logo-container" onClick={() => navigate('/')}>
+          <div className="logo-icon">
+            <DashboardOutlined />
+          </div>
+          <span className="logo-text gradient-text">
+            {APP_CONFIG.NAME}
+          </span>
         </div>
         
         <Menu
@@ -157,58 +171,54 @@ const Header: React.FC = () => {
           selectedKeys={[location.pathname]}
           items={menuItems}
           onClick={({ key }) => handleMenuClick(key)}
-          style={{ 
-            flex: 1, 
-            border: 'none',
-            fontSize: 14
-          }}
-          className="responsive-menu"
+          className="nav-menu responsive-menu"
         />
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }} className="responsive-header-actions">
+      <div className="header-right responsive-header-actions">
+        {/* Theme Toggle */}
+        <Tooltip title={isDark ? '切换到浅色模式' : '切换到深色模式'}>
+          <Button 
+            type="text" 
+            icon={isDark ? <SunOutlined /> : <MoonOutlined />}
+            onClick={toggleTheme}
+            className="theme-toggle-btn"
+          />
+        </Tooltip>
+
+        {/* Notifications */}
         <Tooltip title="通知">
           <Badge count={3} size="small">
             <Button 
               type="text" 
               icon={<BellOutlined />} 
               size="middle"
-              className="responsive-button"
+              className="notification-btn responsive-button"
             />
           </Badge>
         </Tooltip>
 
+        {/* User Menu */}
         <Dropdown
           menu={{ items: userMenuItems, onClick: handleUserMenuClick }}
           placement="bottomRight"
           arrow
         >
-          <div style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            cursor: 'pointer',
-            padding: '8px 12px',
-            borderRadius: 6,
-            transition: 'background-color 0.3s',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = '#f5f5f5';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = 'transparent';
-          }}
-          className="responsive-user-menu"
-          >
+          <div className="user-menu-trigger responsive-user-menu">
             <Avatar 
               size="small" 
               icon={<UserOutlined />} 
-              style={{ marginRight: 8 }}
               src={user?.avatar}
+              className="user-avatar"
             />
-            <Space size={4}>
-              <span style={{ fontSize: 14 }}>{user?.username || '用户'}</span>
+            <Space size={4} className="user-info">
+              <span className="username">{user?.username || '用户'}</span>
               {user?.role && (
-                <Tag color={getRoleColor(user.role)} style={{ marginLeft: 4 }}>
+                <Tag 
+                  icon={getRoleIcon(user.role)}
+                  color={getRoleColor(user.role)} 
+                  className="role-tag"
+                >
                   {getRoleLabel(user.role)}
                 </Tag>
               )}

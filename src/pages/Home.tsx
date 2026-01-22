@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Row, Col, Card, Statistic, Tag, Progress, Alert } from 'antd';
+import { Row, Col, Card, Statistic, Tag, Progress, Alert, Skeleton } from 'antd';
 import { 
   ShoppingCartOutlined, 
   DollarOutlined, 
@@ -11,6 +11,19 @@ import { useNavigate } from 'react-router-dom';
 import InventoryTable from '../components/InventoryTable/InventoryTable';
 import { useInventoryStore } from '../stores/inventoryStore';
 import { formatCurrency, formatNumber } from '../utils/formatters';
+
+// 骨架屏组件
+const StatCardSkeleton: React.FC = () => (
+  <Card className="stat-card responsive-stat-card">
+    <Skeleton active paragraph={{ rows: 1 }} title={{ width: '60%' }} />
+  </Card>
+);
+
+const RecentProductSkeleton: React.FC = () => (
+  <div style={{ padding: 12, border: '1px solid #f0f0f0', borderRadius: 6, marginBottom: 8 }}>
+    <Skeleton active paragraph={{ rows: 1 }} title={{ width: '40%' }} />
+  </div>
+);
 
 const Home: React.FC = () => {
   const navigate = useNavigate();
@@ -41,57 +54,61 @@ const Home: React.FC = () => {
       {/* 统计卡片 */}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }} className="mobile-card-grid tablet-card-grid">
         <Col xs={24} sm={12} lg={6}>
-          <Card className="stat-card responsive-stat-card">
-            <Statistic
-              title="商品总数"
-              value={totalProducts}
-              prefix={<ShoppingCartOutlined />}
-              valueStyle={{ color: '#1890ff' }}
-              loading={loading}
-            />
-          </Card>
+          {loading ? <StatCardSkeleton /> : (
+            <Card className="stat-card responsive-stat-card">
+              <Statistic
+                title="商品总数"
+                value={totalProducts}
+                prefix={<ShoppingCartOutlined />}
+                valueStyle={{ color: '#1890ff' }}
+              />
+            </Card>
+          )}
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <Card className="stat-card responsive-stat-card">
-            <Statistic
-              title="总库存"
-              value={totalStock}
-              prefix={<ShoppingCartOutlined />}
-              valueStyle={{ color: '#52c41a' }}
-              loading={loading}
-              formatter={(value) => formatNumber(Number(value))}
-            />
-          </Card>
+          {loading ? <StatCardSkeleton /> : (
+            <Card className="stat-card responsive-stat-card">
+              <Statistic
+                title="总库存"
+                value={totalStock}
+                prefix={<ShoppingCartOutlined />}
+                valueStyle={{ color: '#52c41a' }}
+                formatter={(value) => formatNumber(Number(value))}
+              />
+            </Card>
+          )}
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <Card className="stat-card responsive-stat-card">
-            <Statistic
-              title="库存总值"
-              value={totalValue}
-              prefix={<DollarOutlined />}
-              valueStyle={{ color: '#fa8c16' }}
-              loading={loading}
-              formatter={(value) => formatCurrency(Number(value))}
-            />
-          </Card>
+          {loading ? <StatCardSkeleton /> : (
+            <Card className="stat-card responsive-stat-card">
+              <Statistic
+                title="库存总值"
+                value={totalValue}
+                prefix={<DollarOutlined />}
+                valueStyle={{ color: '#fa8c16' }}
+                formatter={(value) => formatCurrency(Number(value))}
+              />
+            </Card>
+          )}
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <Card className="stat-card responsive-stat-card">
-            <Statistic
-              title="低库存商品"
-              value={lowStockProducts}
-              prefix={<WarningOutlined />}
-              valueStyle={{ color: '#ff4d4f' }}
-              loading={loading}
-              suffix={`/${totalProducts}`}
-            />
-            <Progress 
-              percent={lowStockPercentage} 
-              size="small" 
-              status={lowStockPercentage > 30 ? 'exception' : 'normal'}
-              showInfo={false}
-            />
-          </Card>
+          {loading ? <StatCardSkeleton /> : (
+            <Card className="stat-card responsive-stat-card">
+              <Statistic
+                title="低库存商品"
+                value={lowStockProducts}
+                prefix={<WarningOutlined />}
+                valueStyle={{ color: '#ff4d4f' }}
+                suffix={`/${totalProducts}`}
+              />
+              <Progress 
+                percent={lowStockPercentage} 
+                size="small" 
+                status={lowStockPercentage > 30 ? 'exception' : 'normal'}
+                showInfo={false}
+              />
+            </Card>
+          )}
         </Col>
       </Row>
 
@@ -112,7 +129,17 @@ const Home: React.FC = () => {
       )}
 
       {/* 最近更新 */}
-      {!loading && recentProducts.length > 0 && (
+      {loading ? (
+        <Card title="最近更新" style={{ marginBottom: 24 }}>
+          <Row gutter={16}>
+            {[1, 2, 3].map((i) => (
+              <Col xs={24} sm={12} lg={8} key={i}>
+                <RecentProductSkeleton />
+              </Col>
+            ))}
+          </Row>
+        </Card>
+      ) : recentProducts.length > 0 && (
         <Card title="最近更新" style={{ marginBottom: 24 }}>
           <Row gutter={16}>
             {recentProducts.map((product) => (

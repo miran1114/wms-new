@@ -335,10 +335,17 @@ export const forecastApi = {
     lead_time_demand: number;
     z_score: number;
   }> => {
-    const response = await axios.post(buildUrl('/api/forecast/policy/calculate/'), data, {
-      headers: getAuthHeader(),
-    });
-    return response.data.data;
+    try {
+      const response = await axios.post(buildUrl('/api/forecast/policy/calculate/'), data, {
+        headers: getAuthHeader(),
+      });
+      return response.data.data;
+    } catch (error: any) {
+      if (error.response?.data?.message) {
+        throw new Error(error.response.data.message);
+      }
+      throw error;
+    }
   },
 
   simulateServiceLevel: async (data: {

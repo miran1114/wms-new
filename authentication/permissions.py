@@ -5,8 +5,21 @@ from rest_framework.request import Request
 from rest_framework.views import APIView
 
 
+class IsSuperAdmin(permissions.BasePermission):
+    """Permission class for super admin users only - can manage admin roles."""
+    
+    message = '只有超级管理员才能执行此操作'
+    
+    def has_permission(self, request: Request, view: APIView) -> bool:
+        return bool(
+            request.user and
+            request.user.is_authenticated and
+            request.user.is_superadmin
+        )
+
+
 class IsAdminUser(permissions.BasePermission):
-    """Permission class for admin users only."""
+    """Permission class for admin users (including super admin)."""
     
     message = '只有管理员才能执行此操作'
     
@@ -19,26 +32,28 @@ class IsAdminUser(permissions.BasePermission):
 
 
 class IsManagerOrAdmin(permissions.BasePermission):
-    """Permission class for managers and admins."""
+    """Permission class for managers and admins (backward compatibility)."""
     
-    message = '只有经理或管理员才能执行此操作'
+    message = '只有管理员才能执行此操作'
     
     def has_permission(self, request: Request, view: APIView) -> bool:
         return bool(
             request.user and
             request.user.is_authenticated and
-            request.user.is_manager
+            request.user.is_admin
         )
 
 
 class CanEditInventory(permissions.BasePermission):
-    """Permission class for users who can edit inventory."""
+    """Permission class for users who can edit inventory - admin and superadmin only."""
     
-    message = '您没有权限编辑库存'
+    message = '您没有权限编辑库存，只有管理员才能执行增删改操作'
     
     def has_permission(self, request: Request, view: APIView) -> bool:
+        # 所有认证用户都可以查看（GET, HEAD, OPTIONS）
         if request.method in permissions.SAFE_METHODS:
-            return True
+            return bool(request.user and request.user.is_authenticated)
+        # 只有管理员才能进行增删改操作
         return bool(
             request.user and
             request.user.is_authenticated and
@@ -47,7 +62,7 @@ class CanEditInventory(permissions.BasePermission):
 
 
 class CanViewAnalytics(permissions.BasePermission):
-    """Permission class for users who can view analytics."""
+    """Permission class for users who can view analytics - all authenticated users."""
     
     message = '您没有权限查看分析数据'
     
