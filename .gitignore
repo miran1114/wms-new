@@ -28,6 +28,12 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
+venv/
+.venv/
+env/
+
+# Vector DB
+chroma_db/
 
 # Local DB
 db.sqlite3
