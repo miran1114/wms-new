@@ -7,7 +7,13 @@ import {
   SafetyCertificateOutlined,
   RocketOutlined,
   DatabaseOutlined,
-  LineChartOutlined
+  LineChartOutlined,
+  CloudServerOutlined,
+  MobileOutlined,
+  ThunderboltOutlined,
+  TeamOutlined,
+  GlobalOutlined,
+  CheckCircleOutlined
 } from '@ant-design/icons';
 import { useAuthStore } from '../stores/authStore';
 import authService from '../services/auth';
@@ -182,14 +188,55 @@ const ParticleBackground: React.FC = () => {
   );
 };
 
-// 特性卡片
-const FeatureItem: React.FC<{ icon: React.ReactNode; title: string; desc: string }> = ({ icon, title, desc }) => (
-  <div style={{
-    display: 'flex',
-    alignItems: 'flex-start',
-    marginBottom: 24,
-    color: 'white'
-  }}>
+// 动态数字组件
+const AnimatedNumber: React.FC<{ end: number; suffix?: string; duration?: number }> = ({ end, suffix = '', duration = 2000 }) => {
+  const [count, setCount] = useState(0);
+  
+  useEffect(() => {
+    let startTime: number;
+    let animationFrame: number;
+    
+    const animate = (timestamp: number) => {
+      if (!startTime) startTime = timestamp;
+      const progress = Math.min((timestamp - startTime) / duration, 1);
+      
+      // easeOutExpo 缓动函数
+      const easeProgress = 1 - Math.pow(2, -10 * progress);
+      setCount(Math.floor(easeProgress * end));
+      
+      if (progress < 1) {
+        animationFrame = requestAnimationFrame(animate);
+      }
+    };
+    
+    // 延迟启动动画
+    const timer = setTimeout(() => {
+      animationFrame = requestAnimationFrame(animate);
+    }, 500);
+    
+    return () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(animationFrame);
+    };
+  }, [end, duration]);
+  
+  return <span>{count.toLocaleString()}{suffix}</span>;
+};
+
+// 特性卡片 - 带动画延迟
+const FeatureItem: React.FC<{ icon: React.ReactNode; title: string; desc: string; delay?: number }> = ({ icon, title, desc, delay = 0 }) => (
+  <div 
+    className="feature-item"
+    style={{
+      display: 'flex',
+      alignItems: 'flex-start',
+      marginBottom: 20,
+      color: 'white',
+      opacity: 0,
+      animation: `fadeInUp 0.6s ease-out ${delay}s forwards`,
+      cursor: 'default'
+    }}
+  >
     <div style={{
       width: 48,
       height: 48,
@@ -215,10 +262,38 @@ const FeatureItem: React.FC<{ icon: React.ReactNode; title: string; desc: string
   </div>
 );
 
+// 统计卡片组件
+const StatCard: React.FC<{ value: number; label: string; suffix?: string; delay?: number }> = ({ value, label, suffix = '', delay = 0 }) => (
+  <div style={{
+    textAlign: 'center',
+    padding: '16px 12px',
+    background: 'linear-gradient(145deg, rgba(30, 41, 59, 0.5) 0%, rgba(15, 23, 42, 0.4) 100%)',
+    borderRadius: 16,
+    border: '1px solid rgba(56, 189, 248, 0.15)',
+    backdropFilter: 'blur(8px)',
+    opacity: 0,
+    animation: `fadeInUp 0.6s ease-out ${delay}s forwards`,
+    minWidth: 100
+  }}>
+    <div style={{ 
+      fontSize: 28, 
+      fontWeight: 700, 
+      color: '#7dd3fc',
+      marginBottom: 4,
+      textShadow: '0 0 20px rgba(56, 189, 248, 0.3)'
+    }}>
+      <AnimatedNumber end={value} suffix={suffix} />
+    </div>
+    <div style={{ fontSize: 12, color: 'rgba(148, 163, 184, 0.8)' }}>{label}</div>
+  </div>
+);
+
 const Login: React.FC = () => {
   const { login, isLoading } = useAuthStore();
   const [isRegisterMode, setIsRegisterMode] = useState(false);
   const [isResetMode, setIsResetMode] = useState(false);
+  const [isFlipping, setIsFlipping] = useState(false);
+  const [flipDirection, setFlipDirection] = useState<'left' | 'right'>('right');
   const [form] = Form.useForm();
   const [resetForm] = Form.useForm();
   const [loginError, setLoginError] = useState<string | null>(null);
@@ -315,23 +390,41 @@ const Login: React.FC = () => {
   };
 
   const toggleMode = () => {
-    setIsRegisterMode(!isRegisterMode);
-    setIsResetMode(false);
-    setLoginError(null);
-    setRemainingAttempts(null);
-    setResetToken(null);
-    form.resetFields();
-    resetForm.resetFields();
+    setFlipDirection(isRegisterMode ? 'left' : 'right');
+    setIsFlipping(true);
+    
+    setTimeout(() => {
+      setIsRegisterMode(!isRegisterMode);
+      setIsResetMode(false);
+      setLoginError(null);
+      setRemainingAttempts(null);
+      setResetToken(null);
+      form.resetFields();
+      resetForm.resetFields();
+    }, 250);
+    
+    setTimeout(() => {
+      setIsFlipping(false);
+    }, 500);
   };
 
   const toggleResetMode = () => {
-    setIsResetMode(!isResetMode);
-    setIsRegisterMode(false);
-    setLoginError(null);
-    setRemainingAttempts(null);
-    setResetToken(null);
-    form.resetFields();
-    resetForm.resetFields();
+    setFlipDirection(isResetMode ? 'left' : 'right');
+    setIsFlipping(true);
+    
+    setTimeout(() => {
+      setIsResetMode(!isResetMode);
+      setIsRegisterMode(false);
+      setLoginError(null);
+      setRemainingAttempts(null);
+      setResetToken(null);
+      form.resetFields();
+      resetForm.resetFields();
+    }, 250);
+    
+    setTimeout(() => {
+      setIsFlipping(false);
+    }, 500);
   };
 
   return (
@@ -454,6 +547,156 @@ const Login: React.FC = () => {
           0%, 100% { opacity: 0.4; filter: blur(15px); }
           50% { opacity: 0.8; filter: blur(20px); }
         }
+        @keyframes logoBreathing {
+          0%, 100% { 
+            filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.2)) drop-shadow(0 0 40px rgba(56, 189, 248, 0.1));
+            transform: scale(1);
+          }
+          50% { 
+            filter: drop-shadow(0 0 35px rgba(56, 189, 248, 0.5)) drop-shadow(0 0 60px rgba(34, 211, 238, 0.3)) drop-shadow(0 0 80px rgba(125, 211, 252, 0.2));
+            transform: scale(1.02);
+          }
+        }
+        @keyframes fadeInUp {
+          0% {
+            opacity: 0;
+            transform: translateY(30px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        @keyframes fadeInLeft {
+          0% {
+            opacity: 0;
+            transform: translateX(-30px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateX(0);
+          }
+        }
+        @keyframes typing {
+          from { width: 0; }
+          to { width: 100%; }
+        }
+        @keyframes blink {
+          50% { border-color: transparent; }
+        }
+        @keyframes cardEntrance {
+          0% {
+            opacity: 0;
+            transform: translateX(60px) rotateY(-8deg);
+            filter: blur(4px);
+          }
+          60% {
+            opacity: 1;
+            transform: translateX(-8px) rotateY(2deg);
+            filter: blur(0px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateX(0) rotateY(0deg);
+            filter: blur(0px);
+          }
+        }
+        @keyframes flipOutLeft {
+          0% {
+            transform: perspective(1000px) rotateY(0deg) translateX(0);
+            opacity: 1;
+          }
+          100% {
+            transform: perspective(1000px) rotateY(-90deg) translateX(-50px);
+            opacity: 0;
+          }
+        }
+        @keyframes flipInRight {
+          0% {
+            transform: perspective(1000px) rotateY(90deg) translateX(50px);
+            opacity: 0;
+          }
+          100% {
+            transform: perspective(1000px) rotateY(0deg) translateX(0);
+            opacity: 1;
+          }
+        }
+        @keyframes flipOutRight {
+          0% {
+            transform: perspective(1000px) rotateY(0deg) translateX(0);
+            opacity: 1;
+          }
+          100% {
+            transform: perspective(1000px) rotateY(90deg) translateX(50px);
+            opacity: 0;
+          }
+        }
+        @keyframes flipInLeft {
+          0% {
+            transform: perspective(1000px) rotateY(-90deg) translateX(-50px);
+            opacity: 0;
+          }
+          100% {
+            transform: perspective(1000px) rotateY(0deg) translateX(0);
+            opacity: 1;
+          }
+        }
+        @keyframes gradientText {
+          0% {
+            background-position: 0% 50%;
+          }
+          25% {
+            background-position: 50% 100%;
+          }
+          50% {
+            background-position: 100% 50%;
+          }
+          75% {
+            background-position: 50% 0%;
+          }
+          100% {
+            background-position: 0% 50%;
+          }
+        }
+        @keyframes titleGlow {
+          0%, 100% {
+            text-shadow: 0 0 20px rgba(255, 107, 107, 0.4), 0 0 40px rgba(255, 217, 61, 0.3);
+            transform: scale(1);
+          }
+          25% {
+            text-shadow: 0 0 25px rgba(78, 205, 196, 0.5), 0 0 50px rgba(107, 185, 240, 0.4);
+            transform: scale(1.02);
+          }
+          50% {
+            text-shadow: 0 0 30px rgba(199, 125, 255, 0.5), 0 0 60px rgba(255, 107, 156, 0.4);
+            transform: scale(1);
+          }
+          75% {
+            text-shadow: 0 0 25px rgba(255, 159, 67, 0.5), 0 0 50px rgba(46, 213, 115, 0.4);
+            transform: scale(1.02);
+          }
+        }
+        @keyframes bounce {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-5px); }
+        }
+        @keyframes colorCycle {
+          0% { color: #ff6b6b; text-shadow: 0 0 15px #ff6b6b80, 0 0 30px #ff6b6b40; }
+          14% { color: #ff9f43; text-shadow: 0 0 15px #ff9f4380, 0 0 30px #ff9f4340; }
+          28% { color: #ffd93d; text-shadow: 0 0 15px #ffd93d80, 0 0 30px #ffd93d40; }
+          42% { color: #6bcb77; text-shadow: 0 0 15px #6bcb7780, 0 0 30px #6bcb7740; }
+          56% { color: #4ecdc4; text-shadow: 0 0 15px #4ecdc480, 0 0 30px #4ecdc440; }
+          70% { color: #6b9fff; text-shadow: 0 0 15px #6b9fff80, 0 0 30px #6b9fff40; }
+          84% { color: #c77dff; text-shadow: 0 0 15px #c77dff80, 0 0 30px #c77dff40; }
+          100% { color: #ff6b6b; text-shadow: 0 0 15px #ff6b6b80, 0 0 30px #ff6b6b40; }
+        }
+        @keyframes cyanColorCycle {
+          0% { color: #38bdf8; text-shadow: 0 0 15px #38bdf880, 0 0 30px #38bdf840; }
+          25% { color: #22d3ee; text-shadow: 0 0 15px #22d3ee80, 0 0 30px #22d3ee40; }
+          50% { color: #7dd3fc; text-shadow: 0 0 15px #7dd3fc80, 0 0 30px #7dd3fc40; }
+          75% { color: #a5f3fc; text-shadow: 0 0 15px #a5f3fc80, 0 0 30px #a5f3fc40; }
+          100% { color: #38bdf8; text-shadow: 0 0 15px #38bdf880, 0 0 30px #38bdf840; }
+        }
       `}</style>
 
       {/* 动态光束 - 右上角照射下来 */}
@@ -524,75 +767,185 @@ const Login: React.FC = () => {
         flex: 1,
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'center',
-        padding: '60px 80px',
+        justifyContent: 'flex-start',
+        padding: '100px 80px 60px',
         position: 'relative',
         zIndex: 1,
         maxWidth: 600
       }}
         className="login-left-panel"
       >
-        <div style={{ marginBottom: 48 }}>
+        <div style={{ marginBottom: 40 }}>
           <div style={{
             display: 'flex',
             alignItems: 'center',
-            marginBottom: 24
+            marginBottom: 24,
+            opacity: 0,
+            animation: 'fadeInLeft 0.8s ease-out 0.1s forwards'
           }}>
             <img src={mylodyLogo} alt="logo" style={{ 
-              width: 96, 
-              height: 96, 
+              width: 128, 
+              height: 128, 
               objectFit: 'contain',
-              marginRight: 16,
-              filter: 'drop-shadow(0 0 20px rgba(56, 189, 248, 0.15))'
+              marginRight: 20,
+              animation: 'logoBreathing 3s ease-in-out infinite',
+              filter: 'drop-shadow(0 0 20px rgba(56, 189, 248, 0.2)) drop-shadow(0 0 40px rgba(56, 189, 248, 0.1))'
             }} />
-            <Title level={2} style={{ margin: 0, color: 'rgba(241, 245, 249, 0.95)', fontWeight: 500, letterSpacing: '0.01em' }}>
+            <Title level={1} style={{ 
+              margin: 0, 
+              fontWeight: 700, 
+              fontSize: 42, 
+              letterSpacing: '0.02em',
+              background: 'linear-gradient(135deg, #38bdf8 0%, #22d3ee 30%, #7dd3fc 60%, #a5f3fc 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
+              filter: 'drop-shadow(0 0 20px rgba(56, 189, 248, 0.3))'
+            }}>
               WMS Pro
             </Title>
           </div>
           
-          <Title level={1} style={{ 
-            color: 'rgba(241, 245, 249, 0.95)', 
+          <div style={{ 
             fontSize: 40, 
-            fontWeight: 500,
+            fontWeight: 700,
             marginBottom: 16,
             lineHeight: 1.25,
-            letterSpacing: '-0.02em',
-            textShadow: '0 0 50px rgba(56, 189, 248, 0.15)'
+            letterSpacing: '0.05em',
+            opacity: 0,
+            animation: 'fadeInUp 0.8s ease-out 0.3s forwards',
+            display: 'flex',
+            flexWrap: 'nowrap'
           }}>
-            智能仓储
-            <br />
-            管理系统
-          </Title>
+            {'智能仓储管理系统'.split('').map((char, index) => (
+              <span 
+                key={index}
+                style={{
+                  animation: `cyanColorCycle 2s linear ${index * 0.2}s infinite`,
+                  display: 'inline-block',
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                {char}
+              </span>
+            ))}
+          </div>
           
           <Paragraph style={{ 
             color: 'rgba(148, 163, 184, 0.85)', 
             fontSize: 15,
-            marginBottom: 48,
+            marginBottom: 40,
             maxWidth: 400,
             lineHeight: 1.75,
-            letterSpacing: '0.01em'
+            letterSpacing: '0.01em',
+            opacity: 0,
+            animation: 'fadeInUp 0.8s ease-out 0.5s forwards'
           }}>
             基于 AI 驱动的新一代仓储管理解决方案，
             让库存管理更智能、更高效。
           </Paragraph>
         </div>
 
-        <div>
-          <FeatureItem 
-            icon={<RocketOutlined />}
-            title="智能预测"
-            desc="AI 驱动的需求预测，提前规划库存策略"
-          />
-          <FeatureItem 
-            icon={<LineChartOutlined />}
-            title="实时分析"
-            desc="全方位数据看板，业务状况一目了然"
-          />
-          <FeatureItem 
-            icon={<SafetyCertificateOutlined />}
-            title="安全可靠"
-            desc="企业级安全防护，数据加密存储"
-          />
+        {/* 2x2 功能卡片网格 */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(2, 1fr)',
+          gap: 16,
+          marginBottom: 32
+        }}>
+          {[
+            { 
+              icon: <RocketOutlined style={{ fontSize: 32 }} />, 
+              title: '智能预测', 
+              desc: 'AI驱动需求预测',
+              gradient: 'linear-gradient(135deg, rgba(56, 189, 248, 0.15) 0%, rgba(34, 211, 238, 0.08) 100%)'
+            },
+            { 
+              icon: <LineChartOutlined style={{ fontSize: 32 }} />, 
+              title: '实时分析', 
+              desc: '全方位数据看板',
+              gradient: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(168, 85, 247, 0.08) 100%)'
+            },
+            { 
+              icon: <SafetyCertificateOutlined style={{ fontSize: 32 }} />, 
+              title: '安全可靠', 
+              desc: '企业级安全防护',
+              gradient: 'linear-gradient(135deg, rgba(34, 197, 94, 0.15) 0%, rgba(74, 222, 128, 0.08) 100%)'
+            },
+            { 
+              icon: <CloudServerOutlined style={{ fontSize: 32 }} />, 
+              title: '云端协同', 
+              desc: '多仓库实时同步',
+              gradient: 'linear-gradient(135deg, rgba(251, 146, 60, 0.15) 0%, rgba(251, 191, 36, 0.08) 100%)'
+            }
+          ].map((item, idx) => (
+            <div 
+              key={idx}
+              className="feature-grid-card"
+              style={{
+                padding: '24px 20px',
+                background: item.gradient,
+                borderRadius: 16,
+                border: '1px solid rgba(56, 189, 248, 0.12)',
+                backdropFilter: 'blur(12px)',
+                cursor: 'pointer',
+                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                opacity: 0,
+                animation: `fadeInUp 0.6s ease-out ${0.7 + idx * 0.15}s forwards`
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-4px)';
+                e.currentTarget.style.borderColor = 'rgba(56, 189, 248, 0.35)';
+                e.currentTarget.style.boxShadow = '0 12px 32px rgba(56, 189, 248, 0.15)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.borderColor = 'rgba(56, 189, 248, 0.12)';
+                e.currentTarget.style.boxShadow = 'none';
+              }}
+            >
+              <div style={{
+                color: '#7dd3fc',
+                marginBottom: 12,
+                filter: 'drop-shadow(0 0 8px rgba(125, 211, 252, 0.3))'
+              }}>
+                {item.icon}
+              </div>
+              <div style={{ 
+                color: 'rgba(241, 245, 249, 0.95)', 
+                fontSize: 15, 
+                fontWeight: 600,
+                marginBottom: 4,
+                letterSpacing: '0.02em'
+              }}>
+                {item.title}
+              </div>
+              <div style={{ 
+                color: 'rgba(148, 163, 184, 0.75)', 
+                fontSize: 12,
+                lineHeight: 1.4
+              }}>
+                {item.desc}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* 底部版权信息 */}
+        <div style={{
+          marginTop: 'auto',
+          paddingTop: 24,
+          borderTop: '1px solid rgba(56, 189, 248, 0.1)',
+          opacity: 0,
+          animation: 'fadeInUp 0.6s ease-out 1.3s forwards'
+        }}>
+          <div style={{
+            color: 'rgba(148, 163, 184, 0.5)',
+            fontSize: 12,
+            textAlign: 'center'
+          }}>
+            © 2024 WMS Pro. Powered by AI Technology
+          </div>
         </div>
       </div>
 
@@ -607,9 +960,12 @@ const Login: React.FC = () => {
         zIndex: 1
       }}>
         <Card
+          className="login-card"
           style={{
             width: '100%',
             maxWidth: 440,
+            minHeight: 580,
+            height: 580,
             boxShadow: `
               0 0 0 1px rgba(56, 189, 248, 0.15),
               0 25px 60px -15px rgba(0, 0, 0, 0.6),
@@ -623,10 +979,12 @@ const Login: React.FC = () => {
             background: 'linear-gradient(165deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 41, 59, 0.88) 50%, rgba(15, 23, 42, 0.95) 100%)',
             backdropFilter: 'blur(24px) saturate(180%)',
             position: 'relative',
-            overflow: 'visible'
+            overflow: 'hidden',
+            opacity: 0,
+            animation: 'cardEntrance 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards'
           }}
           bordered={false}
-          styles={{ body: { padding: '48px 40px', position: 'relative', zIndex: 2 } }}
+          styles={{ body: { padding: '48px 40px', position: 'relative', zIndex: 2, height: '100%', display: 'flex', flexDirection: 'column' } }}
         >
           {/* 四周流动光圈 - 外层轨道 */}
           <div style={{
@@ -841,16 +1199,47 @@ const Login: React.FC = () => {
             pointerEvents: 'none',
             zIndex: 0
           }} />
-          <div style={{ textAlign: 'center', marginBottom: 40 }}>
-            <Title level={3} style={{ 
-              marginBottom: 8, 
-              color: 'rgba(226, 232, 240, 0.95)',
-              fontWeight: 600,
-              letterSpacing: '-0.01em',
-              textShadow: '0 0 30px rgba(56, 189, 248, 0.3)'
+          
+          {/* 卡片内容 - 带切换动画 */}
+          <div style={{
+            animation: isFlipping 
+              ? `${flipDirection === 'right' ? 'flipOutLeft' : 'flipOutRight'} 0.25s ease-in forwards`
+              : undefined,
+            transformStyle: 'preserve-3d'
+          }}>
+            <div style={{
+              animation: isFlipping 
+                ? undefined 
+                : `${flipDirection === 'right' ? 'flipInRight' : 'flipInLeft'} 0.25s ease-out`,
+              transformStyle: 'preserve-3d'
             }}>
-              {isResetMode ? '重置密码' : isRegisterMode ? '创建账户' : '欢迎回来'}
-            </Title>
+          <div style={{ textAlign: 'center', marginBottom: 40 }}>
+            <div style={{ 
+              marginBottom: 8, 
+              fontWeight: 900,
+              letterSpacing: '0.15em',
+              fontFamily: '"Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "STHeiti", "WenQuanYi Micro Hei", sans-serif',
+              fontSize: 34,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              gap: 2,
+              flexWrap: 'wrap',
+              WebkitTextStroke: '1px rgba(255,255,255,0.3)'
+            }}>
+              {(isResetMode ? '重置密码' : isRegisterMode ? '创建账户' : '欢迎回来').split('').map((char, index) => (
+                <span 
+                  key={index}
+                  style={{
+                    animation: `cyanColorCycle 2s linear ${index * 0.15}s infinite, bounce 0.8s ease-in-out ${index * 0.08}s infinite`,
+                    display: 'inline-block',
+                    transform: 'rotate(' + (Math.sin(index * 0.5) * 3) + 'deg)'
+                  }}
+                >
+                  {char === ' ' ? '\u00A0' : char}
+                </span>
+              ))}
+            </div>
             <Text style={{ fontSize: 14, color: 'rgba(148, 163, 184, 0.9)' }}>
               {isResetMode 
                 ? '输入用户名以重置密码' 
@@ -1048,21 +1437,6 @@ const Login: React.FC = () => {
                   登录
                 </Button>
               </Form.Item>
-
-              {/* Demo 账号提示 */}
-              <div style={{ 
-                marginTop: 24, 
-                padding: 14, 
-                background: 'rgba(56, 189, 248, 0.1)', 
-                borderRadius: 14,
-                textAlign: 'center',
-                border: '1px solid rgba(56, 189, 248, 0.2)',
-                backdropFilter: 'blur(8px)'
-              }}>
-                <Text style={{ fontSize: 12, color: 'rgba(148, 163, 184, 0.9)' }}>
-                  演示账号: <Text style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '3px 10px', borderRadius: 8, color: 'rgba(186, 230, 253, 0.95)', border: '1px solid rgba(56, 189, 248, 0.3)', fontSize: 12, fontWeight: 500 }}>admin</Text> / <Text style={{ background: 'rgba(15, 23, 42, 0.5)', padding: '3px 10px', borderRadius: 8, color: 'rgba(186, 230, 253, 0.95)', border: '1px solid rgba(56, 189, 248, 0.3)', fontSize: 12, fontWeight: 500 }}>admin123</Text>
-                </Text>
-              </div>
             </Form>
           ) : (
             <Form
@@ -1165,6 +1539,8 @@ const Login: React.FC = () => {
           >
             {isResetMode ? '返回登录' : isRegisterMode ? '返回登录' : '注册新账户'}
           </Button>
+            </div>
+          </div>
         </Card>
       </div>
 
@@ -1174,6 +1550,33 @@ const Login: React.FC = () => {
           .login-left-panel {
             display: none !important;
           }
+        }
+        
+        /* Feature item hover effect */
+        .feature-item {
+          transition: transform 0.3s ease, background 0.3s ease;
+          padding: 8px;
+          margin-left: -8px;
+          border-radius: 12px;
+        }
+        .feature-item:hover {
+          transform: translateX(8px);
+          background: rgba(56, 189, 248, 0.08);
+        }
+        
+        /* Login card hover effect */
+        .login-card {
+          transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .login-card:hover {
+          transform: translateY(-4px);
+          box-shadow: 
+            0 0 0 1px rgba(56, 189, 248, 0.2),
+            0 30px 70px -15px rgba(0, 0, 0, 0.7),
+            0 15px 35px -10px rgba(0, 0, 0, 0.6),
+            0 0 100px rgba(56, 189, 248, 0.2),
+            inset 0 1px 0 rgba(125, 211, 252, 0.25),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.3) !important;
         }
         
         /* 深色玻璃拟态输入框 */

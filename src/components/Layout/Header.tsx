@@ -21,6 +21,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { APP_CONFIG } from '../../utils/constants';
 import { useAuthStore } from '../../stores/authStore';
 import { useThemeStore } from '../../stores/themeStore';
+import mylodyLogo from '../../assets/mylody-logo.png';
 import './Header.css';
 
 const { Header: AntHeader } = Layout;
@@ -158,9 +159,16 @@ const Header: React.FC = () => {
     <AntHeader className="app-header responsive-header modern-header">
       <div className="header-left">
         <div className="logo-container" onClick={() => navigate('/')}>
-          <div className="logo-icon">
-            <DashboardOutlined />
-          </div>
+          <img 
+            src={mylodyLogo} 
+            alt="Mylody Logo" 
+            style={{ 
+              width: 36, 
+              height: 36, 
+              borderRadius: 8,
+              objectFit: 'contain'
+            }} 
+          />
           <span className="logo-text gradient-text">
             {APP_CONFIG.NAME}
           </span>

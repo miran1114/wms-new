@@ -23,16 +23,24 @@ export type DatasetType =
   | 'customers' 
   | 'demand_history' 
   | 'transactions' 
-  | 'market_data';
+  | 'market_data'
+  | 'unified';
 
 export type UploadMode = 'append' | 'replace' | 'update';
 
 export interface UploadResult {
-  success_count: number;
-  error_count: number;
+  success_count?: number;
+  error_count?: number;
   errors: string[];
-  headers_found: string[];
-  headers_mapped: string[];
+  headers_found?: string[];
+  headers_mapped?: string[];
+  // 统一数据集返回的字段
+  products?: number;
+  inventory?: number;
+  customers?: number;
+  transactions?: number;
+  demand_history?: number;
+  total_rows?: number;
 }
 
 export interface DatasetTemplate {
@@ -121,6 +129,37 @@ export const datasetService = {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+  },
+
+  /**
+   * 上传统一数据集 - 一个文件包含所有数据
+   */
+  uploadUnifiedDataset: async (
+    file: File,
+    mode: UploadMode = 'update',
+    onProgress?: (percent: number) => void
+  ): Promise<UploadResult> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('mode', mode);
+
+    const response = await api.post<UploadResponse>('/api/dataset/upload-unified/', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+      onUploadProgress: (progressEvent) => {
+        if (progressEvent.total && onProgress) {
+          const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+          onProgress(percent);
+        }
+      },
+    });
+
+    if (response.data.code !== 0) {
+      throw new Error(response.data.message || '上传失败');
+    }
+
+    return response.data.data;
   },
 };
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ConfigProvider, Layout, theme as antTheme } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
@@ -18,26 +18,17 @@ import ProtectedRoute from './components/ProtectedRoute';
 import ChatWidget from './components/ChatWidget';
 import { useInventoryStore } from './stores/inventoryStore';
 import { useThemeStore } from './stores/themeStore';
+import { useAuthStore } from './stores/authStore';
 import { websocketService } from './services/websocket';
 import './App.css';
 
 const { Content } = Layout;
 
-// Check auth directly from localStorage
-const checkAuth = () => {
-  return !!(localStorage.getItem('access_token') && localStorage.getItem('user'));
-};
-
 function App() {
   const initializeWebSocket = useInventoryStore(state => state.initializeWebSocket);
-  const [isAuthenticated, setIsAuthenticated] = useState(checkAuth);
+  const isAuthenticated = useAuthStore(state => state.isAuthenticated);
   const theme = useThemeStore(state => state.theme);
   const isDark = theme === 'dark';
-
-  useEffect(() => {
-    // Re-check auth state on mount
-    setIsAuthenticated(checkAuth());
-  }, []);
 
   useEffect(() => {
     // Initialize WebSocket only when authenticated
